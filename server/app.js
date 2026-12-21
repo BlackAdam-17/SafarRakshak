@@ -17,7 +17,8 @@ app.get('/api/health/ready',(_req,res)=>{
   const connected=mongoose.connection.readyState===1;
   return res.status(connected?200:503).json({status:connected?'ready':'not_ready',database:connected?'connected':'disconnected'});
 });
-app.use('/api/auth',authRoutes);
+const authLimiter=rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many sign-in attempts. Please try again later.'}});
+app.use('/api/auth',authLimiter,authRoutes);
 app.use('/api/trips',tripRoutes);
 app.use((req,res)=>res.status(404).json({error:'API endpoint not found.'}));
-app.use((error,_req,res,_next)=>{if(error?.code===11000)return res.status(409).json({error:'An account with this email already exists.'});console.error('API request failed:',error);return res.status(500).json({error:'An unexpected server error occurred.'});});
+app.use((error,_req,res,_next)=>{if(error?.name==='CastError')return res.status(400).json({error:'Invalid identifier.'});if(error?.type==='entity.parse.failed')return res.status(400).json({error:'Request body must be valid JSON.'});if(error?.code===11000)return res.status(409).json({error:'An account with this email already exists.'});console.error('API request failed:',error);return res.status(500).json({error:'An unexpected server error occurred.'});});

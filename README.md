@@ -40,7 +40,9 @@ The homepage includes a React-powered travel toolkit section styled with Tailwin
 
 ## Node.js API (Express + MongoDB)
 
-The API in `server/` provides registration/login with bcrypt password hashing and short-lived JWTs, authenticated trip CRUD endpoints, MongoDB models, Zod request validation, Helmet security headers, CORS allow-list, JSON size limits, rate limiting, and `/api/health`.
+The API in `server/` provides registration/login with bcrypt password hashing and short-lived JWTs, authenticated trip CRUD endpoints, MongoDB models, Zod request validation, Helmet security headers, CORS allow-list, JSON size limits, rate limiting (a stricter limit of 10 attempts per 15 minutes applies to register/login), and `/api/health` plus `/api/health/ready`.
+
+Run the API tests with `npm run test:server`. They stub the database, so MongoDB is not needed.
 
 ### Local API setup
 
